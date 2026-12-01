@@ -1,6 +1,9 @@
 # buildcontainer
 
-CI image for kaihen, nup-loader, and ounce-hbmenu.
+CI image for kaihen, nup-loader, ounce-hbmenu, and brewstore.
+
+It has devkitA64, the Ounce packages (libounce, ouncevk, libkaihen) and
+devkitPro's Switch portlibs, including minizip, zlib and liblzma for brewstore.
 
 The workflow publishes:
 
