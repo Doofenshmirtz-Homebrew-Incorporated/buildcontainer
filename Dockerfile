@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 FROM docker.io/devkitpro/devkita64:20260219
 
-# Keep the bundled devkitA64 when devkitPro's package servers reject the runner.
-RUN (dkp-pacman -Sy --noconfirm devkitA64 || true) && \
-    /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc --version | head -n 1
+# Use the devkitA64 the pinned base image ships. A `-Sy` of one package was a
+# partial upgrade that drifted between builds, and its failures were ignored.
+RUN /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc --version | head -n 1
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends glslang-tools curl ca-certificates && \
