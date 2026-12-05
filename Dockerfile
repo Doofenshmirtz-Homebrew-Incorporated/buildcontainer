@@ -1,5 +1,6 @@
+# syntax=docker/dockerfile:1
 # SPDX-License-Identifier: MIT
-FROM docker.io/devkitpro/devkita64:20260219
+FROM docker.io/devkitpro/devkita64:latest
 
 # Use the devkitA64 the pinned base image ships. A `-Sy` of one package was a
 # partial upgrade that drifted between builds, and its failures were ignored.
@@ -11,6 +12,15 @@ RUN apt-get update && \
 
 COPY install.sh /tmp/install.sh
 RUN sh /tmp/install.sh && rm /tmp/install.sh
+
+# kaiHEN's homebrew API (libkaihen.a, kaihen-jit.o, libkaihen_plugin.a and the
+# headers) from our libokaihen, installed over the [ounce] libkaihen package
+# into the same portlib paths. ADD of a git ref is re-checked on every build,
+# so a new libokaihen commit is never served from the layer cache.
+ADD https://github.com/Doofenshmirtz-Homebrew-Incorporated/libokaihen.git#main /tmp/libokaihen
+RUN make -C /tmp/libokaihen install && rm -rf /tmp/libokaihen && \
+    test -f /opt/devkitpro/portlibs/switch2/lib/kaihen-jit.o && \
+    test -f /opt/devkitpro/portlibs/switch2/lib/libkaihen_plugin.a
 
 # brewstore links minizip, zlib and liblzma from devkitPro's Switch portlibs.
 # The base image's switch-portlibs group has them; install them only if it
