@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: MIT
 FROM docker.io/devkitpro/devkita64:latest
 
-# Use the devkitA64 the pinned base image ships. A `-Sy` of one package was a
-# partial upgrade that drifted between builds, and its failures were ignored.
-RUN /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc --version | head -n 1
+# Always build with the newest devkitPro packages: the :latest base image is
+# republished rarely, so upgrade everything in it (a full -Syu, not a partial
+# upgrade of one package). When devkitPro's servers refuse the runner, keep the
+# base image's packages and say so in the build log.
+RUN (dkp-pacman -Syu --noconfirm || \
+     echo "WARNING: devkitPro package upgrade failed; using the base image's packages") && \
+    /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc --version | head -n 1
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends glslang-tools curl ca-certificates && \
